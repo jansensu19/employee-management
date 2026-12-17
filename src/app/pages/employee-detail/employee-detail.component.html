@@ -1,0 +1,69 @@
+<div class="detail-page">
+  <section class="detail-card">
+    @if (employee(); as emp) {
+      <header class="detail-header">
+        <div>
+          <h1 class="detail-title">{{ emp.firstName }} {{ emp.lastName }}</h1>
+          <p class="detail-subtitle">{{ emp.username }} · {{ emp.group }}</p>
+        </div>
+        <span [class]="statusClass(emp.status)">{{ emp.status }}</span>
+      </header>
+
+      <dl class="detail-grid">
+        <div class="detail-item">
+          <dt class="detail-label">Username</dt>
+          <dd class="detail-value">{{ emp.username }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt class="detail-label">Email</dt>
+          <dd class="detail-value">{{ emp.email }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt class="detail-label">First Name</dt>
+          <dd class="detail-value">{{ emp.firstName }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt class="detail-label">Last Name</dt>
+          <dd class="detail-value">{{ emp.lastName }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt class="detail-label">Birth Date</dt>
+          <dd class="detail-value">{{ emp.birthDate | date: 'dd MMM yyyy' }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt class="detail-label">Basic Salary</dt>
+          <dd class="detail-value salary-value">{{ emp.basicSalary | rupiah }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt class="detail-label">Status</dt>
+          <dd class="detail-value">{{ emp.status }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt class="detail-label">Group</dt>
+          <dd class="detail-value">{{ emp.group }}</dd>
+        </div>
+
+        <div class="detail-item full-width">
+          <dt class="detail-label">Description</dt>
+          <dd class="detail-value">{{ emp.description | date: 'dd MMM yyyy, HH:mm' }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <div class="not-found">
+        <h1 class="detail-title">Employee not found</h1>
+        <p class="detail-subtitle">The requested employee record could not be found.</p>
+      </div>
+    }
+
+    <footer class="detail-actions">
+      <button mat-flat-button type="button" class="ok-button" (click)="goBack()">OK</button>
+    </footer>
+  </section>
+</div>

@@ -1,0 +1,129 @@
+<div class="form-page">
+  <section class="form-card">
+    <header class="form-header">
+      <h1 class="form-title">{{ isEditMode() ? 'Edit Employee' : 'Add Employee' }}</h1>
+      <p class="form-subtitle">All fields are required.</p>
+    </header>
+
+    <form class="employee-form" [formGroup]="employeeForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Username</mat-label>
+          <input matInput type="text" id="username" formControlName="username" />
+          @if (employeeForm.controls.username.hasError('required')) {
+            <mat-error>Username is required</mat-error>
+          }
+          @if (employeeForm.controls.username.hasError('duplicate')) {
+            <mat-error>Username already exists</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" id="email" formControlName="email" />
+          @if (employeeForm.controls.email.hasError('required')) {
+            <mat-error>Email is required</mat-error>
+          }
+          @if (employeeForm.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email address</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>First Name</mat-label>
+          <input matInput type="text" id="firstName" formControlName="firstName" />
+          @if (employeeForm.controls.firstName.hasError('required')) {
+            <mat-error>First name is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Last Name</mat-label>
+          <input matInput type="text" id="lastName" formControlName="lastName" />
+          @if (employeeForm.controls.lastName.hasError('required')) {
+            <mat-error>Last name is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Birth Date</mat-label>
+          <input
+            matInput
+            id="birthDate"
+            [matDatepicker]="birthPicker"
+            [max]="today"
+            formControlName="birthDate"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="birthPicker" />
+          <mat-datepicker #birthPicker />
+          @if (employeeForm.controls.birthDate.hasError('required')) {
+            <mat-error>Birth date is required</mat-error>
+          }
+          @if (employeeForm.controls.birthDate.hasError('matDatepickerMax')) {
+            <mat-error>Birth date cannot be in the future</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Basic Salary</mat-label>
+          <input
+            matInput
+            type="number"
+            id="basicSalary"
+            formControlName="basicSalary"
+            min="0"
+            step="0.01"
+          />
+          @if (employeeForm.controls.basicSalary.hasError('required')) {
+            <mat-error>Basic salary is required</mat-error>
+          }
+          @if (
+            employeeForm.controls.basicSalary.hasError('min') ||
+            employeeForm.controls.basicSalary.hasError('pattern')
+          ) {
+            <mat-error>Enter a valid positive number</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Status</mat-label>
+          <mat-select id="status" formControlName="status">
+            @for (status of employeeService.statuses; track status) {
+              <mat-option [value]="status">{{ status }}</mat-option>
+            }
+          </mat-select>
+          @if (employeeForm.controls.status.hasError('required')) {
+            <mat-error>Status is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Group</mat-label>
+          <mat-select id="group" formControlName="group">
+            @for (group of employeeService.groups; track group) {
+              <mat-option [value]="group">{{ group }}</mat-option>
+            }
+          </mat-select>
+          @if (employeeForm.controls.group.hasError('required')) {
+            <mat-error>Group is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field full-width">
+          <mat-label>Description (Date & Time)</mat-label>
+          <input matInput type="datetime-local" id="description" formControlName="description" />
+          @if (employeeForm.controls.description.hasError('required')) {
+            <mat-error>Description date & time is required</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" class="cancel-button" (click)="onCancel()">
+          Cancel
+        </button>
+        <button mat-flat-button type="submit" class="save-button">Save</button>
+      </div>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,15 @@
+@if (toastService.toast(); as message) {
+  <div class="toast-container" role="status">
+    <div class="toast" [class]="'toast toast-' + message.type">
+      <span class="toast-text">{{ message.text }}</span>
+      <button
+        type="button"
+        class="toast-close"
+        aria-label="Close notification"
+        (click)="toastService.dismiss()"
+      >
+        &times;
+      </button>
+    </div>
+  </div>
+}

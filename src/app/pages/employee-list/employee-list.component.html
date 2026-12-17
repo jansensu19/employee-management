@@ -1,0 +1,185 @@
+<div class="list-page">
+  <header class="page-header">
+    <div class="header-text">
+      <h1 class="page-title">Employees</h1>
+      <p class="page-subtitle">Total {{ totalItems }} records</p>
+    </div>
+
+    <div class="header-actions">
+      <a mat-flat-button class="add-button" routerLink="/employees/add">Add Employee</a>
+      <button mat-stroked-button type="button" class="logout-button" (click)="logout()">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <section class="content-card">
+    <form class="filter-bar" [formGroup]="searchForm">
+      <mat-form-field appearance="outline" class="filter-field filter-keyword" subscriptSizing="dynamic">
+        <mat-label>Search name, username, or email</mat-label>
+        <input matInput type="text" formControlName="keyword" placeholder="Type keyword..." />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field filter-group" subscriptSizing="dynamic">
+        <mat-label>Group</mat-label>
+        <mat-select formControlName="group">
+          <mat-option value="">All Groups</mat-option>
+          @for (group of employeeService.groups; track group) {
+            <mat-option [value]="group">{{ group }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (hasActiveFilter) {
+        <button mat-stroked-button type="button" class="clear-button" (click)="clearFilters()">
+          Clear
+        </button>
+      }
+    </form>
+
+    <div class="mobile-sort">
+      <mat-form-field appearance="outline" class="mobile-sort-field" subscriptSizing="dynamic">
+        <mat-label>Sort by</mat-label>
+        <mat-select
+          [value]="employeeService.sortField()"
+          (selectionChange)="onSortFieldChange($event.value)"
+        >
+          @for (option of sortOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button
+        mat-stroked-button
+        type="button"
+        class="sort-dir-button"
+        (click)="toggleSortDirection()"
+      >
+        {{ employeeService.sortDir() === 'asc' ? 'Asc ▲' : 'Desc ▼' }}
+      </button>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="employee-table">
+        <thead>
+          <tr>
+            <th class="sortable-header" (click)="toggleSort('username')">
+              Username <span class="sort-indicator">{{ sortSymbol('username') }}</span>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('firstName')">
+              Name <span class="sort-indicator">{{ sortSymbol('firstName') }}</span>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('email')">
+              Email <span class="sort-indicator">{{ sortSymbol('email') }}</span>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('group')">
+              Group <span class="sort-indicator">{{ sortSymbol('group') }}</span>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('status')">
+              Status <span class="sort-indicator">{{ sortSymbol('status') }}</span>
+            </th>
+            <th class="sortable-header align-right" (click)="toggleSort('basicSalary')">
+              Basic Salary <span class="sort-indicator">{{ sortSymbol('basicSalary') }}</span>
+            </th>
+            <th class="actions-header">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (emp of pagedEmployees; track emp.username) {
+            <tr class="table-row" (click)="viewDetail(emp)">
+              <td class="username-cell" data-label="Username">{{ emp.username }}</td>
+              <td data-label="Name">{{ emp.firstName }} {{ emp.lastName }}</td>
+              <td class="muted-cell" data-label="Email">{{ emp.email }}</td>
+              <td data-label="Group">{{ emp.group }}</td>
+              <td data-label="Status">
+                <span [class]="statusClass(emp.status)">{{ emp.status }}</span>
+              </td>
+              <td class="salary-cell" data-label="Basic Salary">{{ emp.basicSalary | rupiah }}</td>
+              <td class="actions-cell" data-label="Actions">
+                <button
+                  type="button"
+                  class="action-button edit-button"
+                  (click)="editEmployee($event, emp)"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="action-button delete-button"
+                  (click)="deleteEmployee($event, emp)"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr class="empty-row">
+              <td colspan="7" class="empty-state">No employees match your search criteria.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination-bar">
+      <div class="page-size-control">
+        <span class="pagination-label">Rows per page</span>
+        <mat-form-field appearance="outline" class="page-size-field" subscriptSizing="dynamic">
+          <mat-select
+            [value]="employeeService.pageSize()"
+            (selectionChange)="onPageSizeChange($event.value)"
+          >
+            @for (size of pageSizeOptions; track size) {
+              <mat-option [value]="size">{{ size }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="pagination-info">
+        Showing {{ rangeStart }}-{{ rangeEnd }} of {{ totalItems }}
+      </div>
+
+      <div class="pagination-controls">
+        <button
+          mat-stroked-button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage <= 1"
+          (click)="goToPage(1)"
+        >
+          First
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage <= 1"
+          (click)="goToPage(currentPage - 1)"
+        >
+          Prev
+        </button>
+        <span class="page-number">Page {{ currentPage }} / {{ totalPages }}</span>
+        <button
+          mat-stroked-button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage >= totalPages"
+          (click)="goToPage(currentPage + 1)"
+        >
+          Next
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage >= totalPages"
+          (click)="goToPage(totalPages)"
+        >
+          Last
+        </button>
+      </div>
+    </footer>
+  </section>
+</div>
